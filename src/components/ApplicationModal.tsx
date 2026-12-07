@@ -185,28 +185,28 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
   return (
     <div 
       data-lenis-prevent="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 md:p-6 overflow-y-auto bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-3 overflow-y-auto bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div 
         data-lenis-prevent="true"
-        className="relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5ECEA] overflow-hidden my-auto"
+        className="relative w-full max-w-[620px] max-h-[96dvh] flex flex-col bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5ECEA] overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 p-5 sm:p-7 bg-gradient-to-r from-(--brand-bg) to-white border-b border-[#E5ECEA] relative pr-12">
+        <div className="shrink-0 px-5 py-4 sm:px-6 sm:py-4 bg-gradient-to-r from-(--brand-bg) to-white border-b border-[#E5ECEA] relative pr-12">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-full text-[#697477] hover:text-(--brand-text) hover:bg-white shadow-xs transition-colors focus:outline-none"
+            className="absolute top-3.5 right-3.5 p-2 rounded-full text-[#697477] hover:text-(--brand-text) hover:bg-white shadow-xs transition-colors focus:outline-none"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <h2 className="text-lg sm:text-2xl font-extrabold text-(--brand-text) font-heading leading-tight">
+          <h2 className="text-lg sm:text-[22px] font-extrabold text-(--brand-text) font-heading leading-tight">
             Submit Your Overseas Career Profile
           </h2>
-          <p className="text-xs sm:text-sm text-[#697477] mt-1">
+          <p className="text-xs sm:text-[13px] text-[#697477] mt-0.5">
             Complete the form below to register your profile for verified client vacancies.
           </p>
           {preselectedJob?.poster && !isSuccess && (
@@ -222,9 +222,9 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
         </div>
 
         {/* Body Content */}
-        <div data-lenis-prevent="true" className="p-4 sm:p-7 overflow-y-auto flex-1">
+        <div data-lenis-prevent="true" className="px-4 pt-4 sm:px-6 sm:pt-4 overflow-y-auto flex-1">
           {isSuccess ? (
-            <div className="text-center py-8 space-y-4">
+            <div className="text-center py-6 pb-8 space-y-4">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
@@ -257,7 +257,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+            <form onSubmit={handleSubmit} className="space-y-3 text-xs sm:text-sm">
               {errorMessage && (
                 <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -266,9 +266,9 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               )}
 
               {/* Personal Information */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -277,7 +277,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.fullName}
                     onChange={handleInputChange}
                     placeholder="e.g. Rahul Nair"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.fullName ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -285,7 +285,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -294,7 +294,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="e.g. rahul@example.com"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.email ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -303,9 +303,9 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               </div>
 
               {/* Phone & Current City */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Mobile Number (with WhatsApp) <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -314,7 +314,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.phone}
                     onChange={handleInputChange}
                     placeholder="+91 98765 43210"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.phone ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -322,7 +322,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Current Location / City
                   </label>
                   <input
@@ -331,14 +331,14 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.currentLocation}
                     onChange={handleInputChange}
                     placeholder="e.g. Your City / State"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5ECEA] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E5ECEA] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all"
                   />
                 </div>
               </div>
 
               {/* Preferred Job */}
               <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Preferred Job Role <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -347,7 +347,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.preferredJob}
                     onChange={handleInputChange}
                     placeholder="e.g. Registered Nurse / Civil Engineer"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.preferredJob ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -355,9 +355,9 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               </div>
 
               {/* Qualification & Experience */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Education Qualification <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -366,7 +366,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.qualification}
                     onChange={handleInputChange}
                     placeholder="e.g. B.Sc Nursing / B.Tech Civil / ITI"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.qualification ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -374,7 +374,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                 </div>
 
                 <div>
-                  <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1">
+                  <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                     Total Work Experience <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -383,7 +383,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
                     value={formData.experienceYears}
                     onChange={handleInputChange}
                     placeholder="e.g. 4 Years (2 yrs Gulf + 2 yrs India)"
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm ${
+                    className={`w-full px-3.5 py-2 rounded-xl border text-base sm:text-sm ${
                       errors.experienceYears ? 'border-red-500 bg-red-50/30' : 'border-[#E5ECEA]'
                     } focus:outline-none focus:ring-2 focus:ring-(--brand-teal) transition-all`}
                   />
@@ -393,14 +393,14 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
 
               {/* Resume Upload Drag & Drop Area */}
               <div>
-                <label className="block text-xs sm:text-sm font-semibold text-(--brand-text) mb-1.5">
+                <label className="block text-xs font-semibold text-(--brand-text) mb-1">
                   Upload Resume / CV <span className="text-red-500">*</span>
                 </label>
                 
                 <div
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleDrop}
-                  className={`border-2 border-dashed rounded-2xl p-4 sm:p-6 text-center transition-colors ${
+                  className={`border-2 border-dashed rounded-2xl p-3 sm:p-4 text-center transition-colors ${
                     resumeFile 
                       ? 'border-(--brand-teal) bg-(--brand-teal)/5' 
                       : errors.resume 
@@ -452,7 +452,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               </div>
 
               {/* Consent Checkbox */}
-              <div className="pt-2">
+              <div className="pt-0.5">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -469,7 +469,7 @@ export default function ApplicationModal({ isOpen, onClose, preselectedJob = nul
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-4 border-t border-[#E5ECEA] flex items-center justify-between gap-3">
+              <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mt-1 bg-white/95 backdrop-blur-sm border-t border-[#E5ECEA] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={onClose}
