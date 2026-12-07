@@ -127,7 +127,8 @@ export async function POST(request: Request) {
       await col.updateOne({ _id: 'activity' }, { $push: { value: { $each: [entry], $position: 0, $slice: 200 } } as never }, { upsert: true });
       // Email notification runs after the response is sent, so the visitor never waits for the mail server
       // (and a mail problem can never fail a submission). No-op until SMTP is configured.
-      after(() => notifyNewRecord(key, item as Record<string, unknown>));
+      const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? undefined;
+      after(() => notifyNewRecord(key, item as Record<string, unknown>, host));
       return json({ item });
     }
 

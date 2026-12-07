@@ -68,7 +68,18 @@ async function send(message: SendMailOptions) {
   throw Object.assign(lastError as Error, { triedPorts: tried });
 }
 
-const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.meerohr.com').replace(/\/$/, '');
+/**
+ * Base URL for the links inside emails: the domain the visitor actually used, so it works on any connected domain.
+ * Only known domains are accepted (the request's Host header can be forged, and these links go to staff).
+ * Extra domains: comma-separated NEXT_PUBLIC_SITE_URL; the first one is the fallback.
+ */
+function siteUrl(requestHost?: string) {
+  const known = [...(process.env.NEXT_PUBLIC_SITE_URL || '').split(','), 'https://www.meerohr.com', 'https://meerohr.com']
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const host = requestHost?.split(',')[0].trim().toLowerCase();
+  return known.find((u) => u.replace(/^https?:\/\//, '').toLowerCase() === host) ?? known[0];
+}
 
 function layout(title: string, rows: Array<[string, string]>, cta: { label: string; href: string }) {
   const tr = rows
@@ -86,9 +97,10 @@ function layout(title: string, rows: Array<[string, string]>, cta: { label: stri
 
 type Item = Record<string, any>;
 
-export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: Item): Promise<void> {
+export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: Item, requestHost?: string): Promise<void> {
   if (!isConfigured()) { console.warn('[mail] SMTP is not configured - skipping notification'); return; }
   const from = process.env.SMTP_USER as string;
+  const base = siteUrl(requestHost);
   const to = process.env.MAIL_TO || from;
   try {
     if (kind === 'applications') {
@@ -104,7 +116,7 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
           ['Candidate', item.fullName], ['Email', item.email], ['Mobile / WhatsApp', item.phone], ['Applying for', item.preferredJob],
           ['Qualification', item.qualification], ['Experience', item.experienceYears], ['Location', item.currentLocation], ['Reference', item.code],
           ['CV', attachments.length ? 'Attached to this email' : 'Not provided'],
-        ], { label: 'Open in dashboard', href: `${siteUrl()}/admin/applications` }),
+        ], { label: 'Open in dashboard', href: `${base}/admin/applications` }),
         attachments,
       });
       console.log('[mail] application notification:', info.response, `(port ${port}, attachments: ${attachments.length})`);
@@ -115,7 +127,7 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
           html: layout(`Thank you, ${clean(item.fullName)}`, [
             ['Applied for', item.preferredJob || 'General pool'], ['Reference', item.code],
             ['Next step', 'Our recruitment team will review your profile and contact you if it matches a verified client vacancy.'],
-          ], { label: 'View open vacancies', href: `${siteUrl()}/careers` }),
+          ], { label: 'View open vacancies', href: `${base}/careers` }),
         });
       }
     } else {
@@ -124,7 +136,7 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
         subject: `New enquiry: ${clean(item.subject) || clean(item.name)}`,
         html: layout('New website enquiry', [
           ['Name', item.name], ['Email', item.email], ['Phone', item.phone], ['Subject', item.subject], ['Message', item.message],
-        ], { label: 'Open in dashboard', href: `${siteUrl()}/admin/enquiries` }),
+        ], { label: 'Open in dashboard', href: `${base}/admin/enquiries` }),
       });
       console.log('[mail] enquiry notification:', info.response, `(port ${port})`);
     }
