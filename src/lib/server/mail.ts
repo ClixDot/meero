@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { Binary } from 'mongodb';
-import { blobCol } from './mongo';
+import { blobCol, kvCol } from './mongo';
 
 /**
  * Email notifications through SMTP (Zoho Mail). Server-only; credentials come from the environment:
@@ -17,8 +17,9 @@ function getTransport() {
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   if (!transport) {
     const port = Number(process.env.SMTP_PORT) || 465;
+    const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
     transport = nodemailer.createTransport({
-      host: SMTP_HOST, port, secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS },
+      host: SMTP_HOST, port, secure, requireTLS: !secure, auth: { user: SMTP_USER, pass: SMTP_PASS },
       connectionTimeout: 20_000, greetingTimeout: 20_000, socketTimeout: 30_000,
     });
   }
@@ -86,6 +87,18 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
       });
     }
   } catch (e) {
-    console.error('[mail] could not send notification:', (e as Error).message);
+    const err = e as NodeJS.ErrnoException;
+    console.error('[mail] could not send notification:', err.code, err.message);
+    // Surface the failure in the dashboard activity log so a blocked/misconfigured mail server is never silent.
+    try {
+      const reason = err.code === 'ETIMEDOUT' || err.code === 'ECONNECTION' || err.code === 'ESOCKET'
+        ? 'could not reach the mail server (outgoing port may be blocked - try SMTP_PORT=587, SMTP_SECURE=false)'
+        : err.code === 'EAUTH' ? 'mail login was rejected (check SMTP_USER / SMTP_PASS)' : (err.message || 'unknown error').slice(0, 120);
+      await (await kvCol()).updateOne(
+        { _id: 'activity' },
+        { $push: { value: { $each: [{ id: `act-mail-${Date.now().toString(36)}`, at: new Date().toISOString(), actor: 'System', action: 'email notification failed:', target: reason, href: '/admin/settings' }], $position: 0, $slice: 200 } } as never },
+        { upsert: true },
+      );
+    } catch { /* ignore */ }
   }
 }
