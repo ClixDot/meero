@@ -19,7 +19,7 @@ function getTransport() {
     const port = Number(process.env.SMTP_PORT) || 465;
     transport = nodemailer.createTransport({
       host: SMTP_HOST, port, secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS },
-      connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
+      connectionTimeout: 20_000, greetingTimeout: 20_000, socketTimeout: 30_000,
     });
   }
   return transport;

@@ -1,5 +1,6 @@
 import { clientIp, getSessionUser, rateLimited } from '../../../lib/server/auth';
 import { blobCol, kvCol, type UserDoc } from '../../../lib/server/mongo';
+import { after } from 'next/server';
 import { notifyNewRecord } from '../../../lib/server/mail';
 
 export const runtime = 'nodejs';
@@ -124,8 +125,9 @@ export async function POST(request: Request) {
         href: key === 'applications' ? '/admin/applications' : '/admin/enquiries',
       };
       await col.updateOne({ _id: 'activity' }, { $push: { value: { $each: [entry], $position: 0, $slice: 200 } } as never }, { upsert: true });
-      // Email notification (never blocks or fails the submission; no-op until SMTP is configured).
-      await notifyNewRecord(key, item as Record<string, unknown>);
+      // Email notification runs after the response is sent, so the visitor never waits for the mail server
+      // (and a mail problem can never fail a submission). No-op until SMTP is configured.
+      after(() => notifyNewRecord(key, item as Record<string, unknown>));
       return json({ item });
     }
 
