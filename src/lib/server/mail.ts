@@ -22,17 +22,29 @@ const isConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && 
 
 function candidatePorts(): number[] {
   const configured = Number(process.env.SMTP_PORT) || 465;
-  return [...new Set([workingPort, configured, 587, 465, 2525].filter((p): p is number => !!p))];
+  // 587 goes first: it is open on most hosts, whereas a blocked 465 costs a full timeout before the next try.
+  return [...new Set([workingPort, 587, configured, 465, 2525].filter((p): p is number => !!p))];
 }
 
+/** One pooled transport per port: the TLS handshake and login are reused instead of repeated for every email. */
+const pool = new Map<number, Transporter>();
+
 function transportFor(port: number): Transporter {
-  const secure = port === 465; // 465 = TLS from the start; every other port upgrades with STARTTLS (required)
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST, port, secure, requireTLS: !secure,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000,
-  });
+  let transport = pool.get(port);
+  if (!transport) {
+    const secure = port === 465; // 465 = TLS from the start; every other port upgrades with STARTTLS (required)
+    transport = nodemailer.createTransport({
+      pool: true, maxConnections: 3,
+      host: process.env.SMTP_HOST, port, secure, requireTLS: !secure,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 6_000, greetingTimeout: 8_000, socketTimeout: 30_000,
+    });
+    pool.set(port, transport);
+  }
+  return transport;
 }
+
+const dropTransport = (port: number) => { pool.get(port)?.close(); pool.delete(port); };
 
 async function send(message: SendMailOptions) {
   const tried: number[] = [];
@@ -45,6 +57,7 @@ async function send(message: SendMailOptions) {
     } catch (e) {
       lastError = e;
       tried.push(port);
+      dropTransport(port); // never reuse a transport that just failed
       // Only move to another port when we never got connected - anything later could duplicate the email
       // (and a rejected login or address will not be fixed by a different port).
       if ((e as { command?: string }).command !== 'CONN') break;
