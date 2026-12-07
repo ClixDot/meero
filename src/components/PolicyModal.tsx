@@ -65,7 +65,7 @@ export default function PolicyModal({ isOpen, onClose, type = 'privacy' }) {
               </p>
               <h4 className="font-bold text-(--brand-text) pt-2">4. Candidate Rights</h4>
               <p>
-                Candidates retain the right to request updates, corrections, or complete deletion of their resume from our candidate registry at any time by emailing hrmeero@gmail.com.
+                Candidates retain the right to request updates, corrections, or complete deletion of their resume from our candidate registry at any time by emailing info@meerohr.com.
               </p>
             </>
           ) : (

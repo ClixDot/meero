@@ -225,7 +225,7 @@ export const defaultContent = {
     announcement: { visible: false, text: 'New overseas recruitment drive this month — register your profile today.', link: '/careers' },
     floatingWhatsapp: { visible: true, tooltip: 'Need career advice? Chat on WhatsApp' },
     timezone: 'Asia/Kolkata',
-    notificationEmail: 'hrmeero@gmail.com',
+    notificationEmail: 'info@meerohr.com',
   },
 };
 

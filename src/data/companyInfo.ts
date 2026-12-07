@@ -15,7 +15,7 @@ export const companyInfo = {
     mdMobile: "+91 99 4733 4733",
     telephone: "+91 484 2356 123",
     cleanTelephone: "04842356123",
-    email: "hrmeero@gmail.com",
+    email: "info@meerohr.com",
     website: "https://www.meerohr.com",
     displayWebsite: "www.meerohr.com",
     // Every WhatsApp button on the site uses these two fields.
