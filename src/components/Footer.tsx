@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { openMail } from '../lib/openMail';
 import { Link } from '../lib/router';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import Logo from './Logo';
@@ -119,7 +120,7 @@ export default function Footer({ onOpenPrivacy, onOpenTerms }) {
 
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-(--brand-turq) shrink-0" />
-                  <a href={`mailto:${companyInfo.contact.email}`} className="text-xs hover:text-white text-slate-300">
+                  <a href={`mailto:${companyInfo.contact.email}`} onClick={openMail(companyInfo.contact.email)} className="text-xs hover:text-white text-slate-300">
                     {companyInfo.contact.email}
                   </a>
                 </div>
@@ -182,7 +183,7 @@ export default function Footer({ onOpenPrivacy, onOpenTerms }) {
               </a>
             ))}
             <a
-              href={`mailto:${companyInfo.contact.email}`}
+              href={`mailto:${companyInfo.contact.email}`} onClick={openMail(companyInfo.contact.email)}
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-(--brand-teal) text-white flex items-center justify-center transition-colors"
               title="Email"
             >

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { openMail } from '../lib/openMail';
 import { motion } from 'framer-motion';
 import { 
   Phone, 
@@ -169,7 +170,7 @@ export default function Contact() {
                   )}
 
                   <a
-                    href={`mailto:${companyInfo.contact.email}`}
+                    href={`mailto:${companyInfo.contact.email}`} onClick={openMail(companyInfo.contact.email)}
                     className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-[#E5ECEA] hover:border-(--brand-teal)/50 text-(--brand-text) transition-all min-w-0"
                   >
                     <Mail className="w-5 h-5 shrink-0 text-(--brand-teal)" />
