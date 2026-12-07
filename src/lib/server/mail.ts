@@ -1,4 +1,4 @@
-import nodemailer, { type Transporter } from 'nodemailer';
+import nodemailer, { type SendMailOptions, type Transporter } from 'nodemailer';
 import { Binary } from 'mongodb';
 import { blobCol, kvCol } from './mongo';
 
@@ -11,19 +11,48 @@ import { blobCol, kvCol } from './mongo';
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const clean = (v: unknown) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim(); // header-safe
 
-let transport: Transporter | null = null;
-function getTransport() {
-  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
-  if (!transport) {
-    const port = Number(process.env.SMTP_PORT) || 465;
-    const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
-    transport = nodemailer.createTransport({
-      host: SMTP_HOST, port, secure, requireTLS: !secure, auth: { user: SMTP_USER, pass: SMTP_PASS },
-      connectionTimeout: 20_000, greetingTimeout: 20_000, socketTimeout: 30_000,
-    });
+/**
+ * Hosting providers often block one of the SMTP ports (many block 465 but allow 587, or the reverse).
+ * So the configured port is tried first and the other standard ports are used automatically if it cannot connect.
+ * The port that works is remembered for the next message.
+ */
+let workingPort: number | null = null;
+
+const isConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+
+function candidatePorts(): number[] {
+  const configured = Number(process.env.SMTP_PORT) || 465;
+  return [...new Set([workingPort, configured, 587, 465, 2525].filter((p): p is number => !!p))];
+}
+
+function transportFor(port: number): Transporter {
+  const secure = port === 465; // 465 = TLS from the start; every other port upgrades with STARTTLS (required)
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST, port, secure, requireTLS: !secure,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000,
+  });
+}
+
+async function send(message: SendMailOptions) {
+  const tried: number[] = [];
+  let lastError: unknown;
+  for (const port of candidatePorts()) {
+    try {
+      const info = await transportFor(port).sendMail(message);
+      workingPort = port;
+      return { info, port };
+    } catch (e) {
+      lastError = e;
+      tried.push(port);
+      // Only move to another port when we never got connected - anything later could duplicate the email
+      // (and a rejected login or address will not be fixed by a different port).
+      if ((e as { command?: string }).command !== 'CONN') break;
+      console.warn(`[mail] port ${port} unreachable, trying the next one`);
+    }
   }
-  return transport;
+  workingPort = null;
+  throw Object.assign(lastError as Error, { triedPorts: tried });
 }
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.meerohr.com').replace(/\/$/, '');
@@ -45,8 +74,7 @@ function layout(title: string, rows: Array<[string, string]>, cta: { label: stri
 type Item = Record<string, any>;
 
 export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: Item): Promise<void> {
-  const t = getTransport();
-  if (!t) { console.warn('[mail] SMTP is not configured - skipping notification'); return; }
+  if (!isConfigured()) { console.warn('[mail] SMTP is not configured - skipping notification'); return; }
   const from = process.env.SMTP_USER as string;
   const to = process.env.MAIL_TO || from;
   try {
@@ -56,7 +84,7 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
         const doc = await (await blobCol()).findOne({ _id: `cv/${item.id}` });
         if (doc) attachments.push({ filename: clean(item.cvFileName || doc.name || 'cv'), content: Buffer.from((doc.data as unknown as Binary).buffer), contentType: doc.type });
       }
-      const info = await t.sendMail({
+      const { info, port } = await send({
         from: `"MEERO Careers" <${from}>`, to, replyTo: `"${clean(item.fullName).replace(/"/g, '')}" <${clean(item.email)}>`,
         subject: `New application: ${clean(item.fullName)} - ${clean(item.preferredJob) || 'General pool'}`,
         html: layout('New job application', [
@@ -66,9 +94,9 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
         ], { label: 'Open in dashboard', href: `${siteUrl()}/admin/applications` }),
         attachments,
       });
-      console.log('[mail] application notification:', info.response, `(attachments: ${attachments.length})`);
+      console.log('[mail] application notification:', info.response, `(port ${port}, attachments: ${attachments.length})`);
       if (process.env.MAIL_CONFIRM_CANDIDATE === 'true') {
-        await t.sendMail({
+        await send({
           from: `"MEERO Overseas HR" <${from}>`, to: clean(item.email), replyTo: to,
           subject: 'We received your application - MEERO Overseas HR Consultancy',
           html: layout(`Thank you, ${clean(item.fullName)}`, [
@@ -78,21 +106,23 @@ export async function notifyNewRecord(kind: 'applications' | 'enquiries', item: 
         });
       }
     } else {
-      await t.sendMail({
+      const { info, port } = await send({
         from: `"MEERO Website" <${from}>`, to, replyTo: `"${clean(item.name).replace(/"/g, '')}" <${clean(item.email)}>`,
         subject: `New enquiry: ${clean(item.subject) || clean(item.name)}`,
         html: layout('New website enquiry', [
           ['Name', item.name], ['Email', item.email], ['Phone', item.phone], ['Subject', item.subject], ['Message', item.message],
         ], { label: 'Open in dashboard', href: `${siteUrl()}/admin/enquiries` }),
       });
+      console.log('[mail] enquiry notification:', info.response, `(port ${port})`);
     }
   } catch (e) {
     const err = e as NodeJS.ErrnoException;
     console.error('[mail] could not send notification:', err.code, err.message);
     // Surface the failure in the dashboard activity log so a blocked/misconfigured mail server is never silent.
     try {
-      const reason = err.code === 'ETIMEDOUT' || err.code === 'ECONNECTION' || err.code === 'ESOCKET'
-        ? 'could not reach the mail server (outgoing port may be blocked - try SMTP_PORT=587, SMTP_SECURE=false)'
+      const tried = (e as { triedPorts?: number[] }).triedPorts?.join(', ');
+      const reason = (e as { command?: string }).command === 'CONN'
+        ? `could not reach the mail server on ports ${tried} (the hosting provider is blocking outgoing email)`
         : err.code === 'EAUTH' ? 'mail login was rejected (check SMTP_USER / SMTP_PASS)' : (err.message || 'unknown error').slice(0, 120);
       await (await kvCol()).updateOne(
         { _id: 'activity' },
