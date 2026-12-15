@@ -15,7 +15,9 @@ import {
 
 import ContactForm from '../components/ContactForm';
 import InstagramIcon from '../components/InstagramIcon';
+import { telHref } from '../lib/telHref';
 import { useSite } from '../lib/cms/SiteContent';
+import { whatsappHref, whatsappLabel } from '../lib/whatsapp';
 
 export default function Contact() {
   const page = useSite('contactPage');
@@ -106,11 +108,11 @@ export default function Contact() {
                       Telephone &amp; Mobile
                     </h4>
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 font-semibold text-(--brand-text)">
-                      <a href={`tel:+${companyInfo.contact.cleanOfficeMobile}`} className="hover:text-(--brand-teal)">
+                      <a href={telHref(companyInfo.contact.officeMobile)} className="hover:text-(--brand-teal)">
                         {companyInfo.contact.officeMobile}
                       </a>
                       <span className="text-slate-300">·</span>
-                      <a href={`tel:${companyInfo.contact.cleanTelephone}`} className="hover:text-(--brand-teal)">
+                      <a href={telHref(companyInfo.contact.telephone)} className="hover:text-(--brand-teal)">
                         {companyInfo.contact.telephone}
                       </a>
                     </div>
@@ -133,7 +135,7 @@ export default function Contact() {
                 {/* WhatsApp, Instagram & Email Actions */}
                 <div className="pt-3 border-t border-[#E5ECEA] flex flex-col gap-2.5">
                   <a
-                    href={companyInfo.contact.whatsappUrl}
+                    href={whatsappHref(companyInfo.contact)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-(--brand-teal) hover:bg-[#137d77] text-white transition-all shadow-sm group"
@@ -145,7 +147,7 @@ export default function Contact() {
                           WhatsApp Consultation
                         </span>
                         <span className="text-[11px] text-emerald-100 font-medium leading-tight mt-0.5">
-                          {companyInfo.contact.officeMobile}
+                          {whatsappLabel(companyInfo.contact)}
                         </span>
                       </div>
                     </div>

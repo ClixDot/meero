@@ -7,6 +7,7 @@ import { Menu, X, ArrowRight } from 'lucide-react';
 import Logo from './Logo';
 import AnnouncementBar from './AnnouncementBar';
 import { useSite, useVisible } from '../lib/cms/SiteContent';
+import { whatsappHref, whatsappLabel } from '../lib/whatsapp';
 
 export default function Header({ onOpenApplyModal }) {
   const companyInfo = useSite('company');
@@ -88,7 +89,7 @@ export default function Header({ onOpenApplyModal }) {
           {/* Header Action CTA Button (sleek white pill button) */}
           <div className="hidden sm:flex items-center gap-3">
             <a
-              href={companyInfo.contact.whatsappUrl}
+              href={whatsappHref(companyInfo.contact)}
               target="_blank"
               rel="noopener noreferrer"
               className={`${headerFooter.showWhatsappPill ? 'xl:inline-flex' : ''} hidden items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-300 bg-black/30 hover:bg-black/50 rounded-full border border-emerald-500/30 backdrop-blur-md transition-colors`}
@@ -217,12 +218,12 @@ export default function Header({ onOpenApplyModal }) {
                 </button>
 
                 <a
-                  href={companyInfo.contact.whatsappUrl}
+                  href={whatsappHref(companyInfo.contact)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-semibold bg-[#25D366] text-white shadow-sm hover:bg-[#20ba5a] active:scale-98 transition-all whitespace-nowrap"
                 >
-                  <span className="truncate">Chat on WhatsApp ({companyInfo.contact.officeMobile})</span>
+                  <span className="truncate">Chat on WhatsApp ({whatsappLabel(companyInfo.contact)})</span>
                 </a>
               </motion.div>
             </motion.div>

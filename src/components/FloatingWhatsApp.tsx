@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { useSite } from '../lib/cms/SiteContent';
+import { whatsappHref } from '../lib/whatsapp';
 
 export default function FloatingWhatsApp() {
   const companyInfo = useSite('company');
@@ -30,7 +31,7 @@ export default function FloatingWhatsApp() {
 
       {/* Floating Button */}
       <a
-        href={companyInfo.contact.whatsappUrl}
+        href={whatsappHref(companyInfo.contact)}
         target="_blank"
         rel="noopener noreferrer"
         className="group relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/40 hover:scale-108 active:scale-95 transition-all duration-300 focus:outline-none"

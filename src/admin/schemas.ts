@@ -218,14 +218,12 @@ export const companySchema: Field[] = [
   {
     type: 'group', key: 'contact', label: 'Phone, email & WhatsApp',
     fields: [
-      { type: 'text', key: 'officeMobile', label: 'Office mobile (display)', required: true, half: true },
-      { type: 'text', key: 'cleanOfficeMobile', label: 'Office mobile (digits only, with country code)', required: true, half: true, help: 'Used for tap-to-call, e.g. 919846555198' },
-      { type: 'text', key: 'telephone', label: 'Landline (display)', half: true },
-      { type: 'text', key: 'cleanTelephone', label: 'Landline (digits only)', half: true },
+      { type: 'text', key: 'officeMobile', label: 'Office mobile', required: true, half: true, help: 'Include the country code, e.g. +91 …. Also used for tap-to-call.' },
+      { type: 'text', key: 'telephone', label: 'Landline', half: true, help: 'Include the country code. Also used for tap-to-call.' },
       { type: 'email', key: 'email', label: 'Email', required: true, half: true },
       { type: 'text', key: 'displayWebsite', label: 'Website (display)', half: true },
-      { type: 'text', key: 'whatsappNumber', label: 'WhatsApp number (digits only)', required: true, half: true },
-      { type: 'url', key: 'whatsappUrl', label: 'WhatsApp chat link', required: true, half: true, help: 'https://wa.me/<number>?text=…' },
+      { type: 'text', key: 'whatsappNumber', label: 'WhatsApp number', required: true, half: true, help: 'With country code, e.g. +91 98765 43210. Changes every WhatsApp button on the site.' },
+      { type: 'textarea', key: 'whatsappMessage', label: 'Pre-filled WhatsApp message', rows: 2 },
       { type: 'url', key: 'whatsappChannelUrl', label: 'WhatsApp channel link', help: 'Optional. Used on the Careers page.' },
       { type: 'url', key: 'instagramUrl', label: 'Instagram profile', help: 'Leave empty to hide Instagram buttons.' },
     ],

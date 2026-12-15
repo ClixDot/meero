@@ -15,6 +15,7 @@ import CustomDropdown from '../components/CustomDropdown';
 import { useSite, useVisible, useContentStatus } from '../lib/cms/SiteContent';
 import { postedTime } from '../lib/jobs';
 import JobGridSkeleton from '../components/JobGridSkeleton';
+import { whatsappHref } from '../lib/whatsapp';
 
 export default function Careers({
   onOpenApplyModal,
@@ -28,7 +29,7 @@ export default function Careers({
   const sampleJobs = useMemo(() => (contentStatus === 'loading' ? [] : visibleJobs), [contentStatus, visibleJobs]);
   const servicesList = useVisible('services');
   const whatsappChannelUrl = companyInfo.contact.whatsappChannelUrl;
-  const driveUpdatesChatUrl = `https://wa.me/${companyInfo.contact.whatsappNumber}?text=${encodeURIComponent(page.drives.chatMessage)}`;
+  const driveUpdatesChatUrl = whatsappHref(companyInfo.contact, page.drives.chatMessage);
   const destinationCountries = useMemo(() => ['All Countries', ...page.countries], [page.countries]);
   const industriesList = useMemo(() => ['All Industries', ...servicesList.map((service) => service.title)], [servicesList]);
 

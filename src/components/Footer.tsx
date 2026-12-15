@@ -6,8 +6,10 @@ import { Link } from '../lib/router';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import Logo from './Logo';
 import InstagramIcon from './InstagramIcon';
+import { telHref } from '../lib/telHref';
 import TrustBadge from './TrustBadge';
 import { useSite, useVisible } from '../lib/cms/SiteContent';
+import { whatsappHref } from '../lib/whatsapp';
 
 export default function Footer({ onOpenPrivacy, onOpenTerms }) {
   const currentYear = new Date().getFullYear();
@@ -108,11 +110,11 @@ export default function Footer({ onOpenPrivacy, onOpenTerms }) {
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-(--brand-turq) shrink-0" />
                   <div className="text-xs">
-                    <a href={`tel:+${companyInfo.contact.cleanOfficeMobile}`} className="hover:text-white text-slate-300">
+                    <a href={telHref(companyInfo.contact.officeMobile)} className="hover:text-white text-slate-300">
                       {companyInfo.contact.officeMobile}
                     </a>
                     <span className="text-slate-500 mx-1.5">·</span>
-                    <a href={`tel:${companyInfo.contact.cleanTelephone}`} className="hover:text-white text-slate-300">
+                    <a href={telHref(companyInfo.contact.telephone)} className="hover:text-white text-slate-300">
                       {companyInfo.contact.telephone}
                     </a>
                   </div>
@@ -149,7 +151,7 @@ export default function Footer({ onOpenPrivacy, onOpenTerms }) {
           
           <div className="flex items-center gap-3">
             <a
-              href={companyInfo.contact.whatsappUrl}
+              href={whatsappHref(companyInfo.contact)}
               target="_blank"
               rel="noopener noreferrer"
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-white flex items-center justify-center transition-colors"
@@ -190,7 +192,7 @@ export default function Footer({ onOpenPrivacy, onOpenTerms }) {
               <Mail className="w-4 h-4" />
             </a>
             <a
-              href={`tel:+${companyInfo.contact.cleanOfficeMobile}`}
+              href={telHref(companyInfo.contact.officeMobile)}
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-(--brand-turq) text-white flex items-center justify-center transition-colors"
               title="Call"
             >

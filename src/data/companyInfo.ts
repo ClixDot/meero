@@ -11,16 +11,14 @@ export const companyInfo = {
   },
   contact: {
     officeMobile: "+91 98 4655 5198",
-    cleanOfficeMobile: "919846555198",
     mdMobile: "+91 99 4733 4733",
     telephone: "+91 484 2356 123",
-    cleanTelephone: "04842356123",
     email: "info@meerohr.com",
     website: "https://www.meerohr.com",
     displayWebsite: "www.meerohr.com",
     // Every WhatsApp button on the site uses these two fields.
-    whatsappNumber: "919846555198",
-    whatsappUrl: "https://wa.me/919846555198?text=Hello%20Meero%20HR%20Consultancy%2C%20I%20would%20like%20to%20enquire%20about%20overseas%20job%20opportunities.",
+    whatsappNumber: "+91 98 4655 5198",
+    whatsappMessage: "Hello Meero HR Consultancy, I would like to enquire about overseas job opportunities.",
     // Client to supply. Careers page: while empty, the overseas drive button
     // opens a WhatsApp chat instead of the channel.
     whatsappChannelUrl: "",

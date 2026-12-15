@@ -25,6 +25,8 @@ import TrustBadge from '../components/TrustBadge';
 import { useContentStatus, useSite, useVisible } from '../lib/cms/SiteContent';
 import { latestJobs } from '../lib/jobs';
 import FeaturedJobs from '../components/FeaturedJobs';
+import { telHref } from '../lib/telHref';
+import { whatsappHref, whatsappLabel } from '../lib/whatsapp';
 
 export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
   const home = useSite('home');
@@ -592,17 +594,17 @@ export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
               {/* Right Column: Clean, Direct Action Buttons */}
               <div className="relative z-10 flex flex-col sm:flex-row lg:flex-col gap-3 w-full sm:w-auto shrink-0">
                 <a
-                  href={companyInfo.contact.whatsappUrl}
+                  href={whatsappHref(companyInfo.contact)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-bold bg-(--brand-teal) text-white hover:bg-[#137d77] hover:scale-105 active:scale-95 transition-all shadow-md text-center whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span className="whitespace-nowrap">WhatsApp: {companyInfo.contact.officeMobile}</span>
+                  <span className="whitespace-nowrap">WhatsApp: {whatsappLabel(companyInfo.contact)}</span>
                 </a>
 
                 <a
-                  href={`tel:+${companyInfo.contact.cleanOfficeMobile}`}
+                  href={telHref(companyInfo.contact.officeMobile)}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/15 hover:scale-105 active:scale-95 transition-all text-center whitespace-nowrap shrink-0"
                 >
                   <Phone className="w-4 h-4 text-(--brand-turq) shrink-0" />
