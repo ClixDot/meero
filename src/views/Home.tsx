@@ -22,7 +22,9 @@ import {
 import Button from '../components/Button';
 import TrustBadge from '../components/TrustBadge';
 
-import { useSite, useVisible } from '../lib/cms/SiteContent';
+import { useContentStatus, useSite, useVisible } from '../lib/cms/SiteContent';
+import { latestJobs } from '../lib/jobs';
+import FeaturedJobs from '../components/FeaturedJobs';
 
 export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
   const home = useSite('home');
@@ -30,7 +32,8 @@ export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
   const servicesList = useVisible('services');
   const recruitmentSteps = useVisible('steps');
   const faqList = useVisible('faqs');
-  const sampleJobs = useSite('jobs');
+  const activeJobs = useVisible('jobs');
+  const contentStatus = useContentStatus();
 
   // GSAP animation container and element refs
   const mainRef = useRef<any>(null);
@@ -219,11 +222,8 @@ export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
     };
   }, []);
 
-  // Featured photographic role cards (Admin → Home → Opportunities)
-  const galleryRoles = home.opportunities.cards.map((card) => ({
-    ...card,
-    jobRef: sampleJobs.find((job) => job.id === card.jobId) || null
-  }));
+  // The newest published, visible vacancies (same data as the Careers page)
+  const featuredJobs = latestJobs(activeJobs).slice(0, 5);
 
   return (
     <div ref={mainRef} className="min-h-screen bg-(--brand-dark)">
@@ -448,50 +448,7 @@ export default function Home({ onOpenApplyModal, onOpenJobDetails }) {
               </Link>
             </div>
 
-            {/* 5-Column Photographic Job Cards Grid (responsive: 1 col on mobile, 2 on small tablet, 3 on tablet/laptop, 5 on wide screens) */}
-            <div className="gsap-gallery-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-              {galleryRoles.map((role) => (
-                <div
-                  key={role.id}
-                  onClick={() => role.jobRef && onOpenJobDetails && onOpenJobDetails(role.jobRef)}
-                  className="gsap-gallery-card group bg-white rounded-2xl border border-slate-200 hover:border-(--brand-teal)/50 hover:shadow-xl transition-all duration-300 p-3 flex flex-col justify-between cursor-pointer"
-                >
-                  <div>
-                    {/* Rounded Photo Header */}
-                    <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-slate-100 mb-3">
-                      <img
-                        src={role.image}
-                        alt={role.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                      <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[10px] font-semibold text-white truncate max-w-[90%]">
-                        {role.sector}
-                      </span>
-                    </div>
-
-                    {/* Job Title & Location */}
-                    <h4 className="text-sm font-bold text-(--brand-text) font-heading group-hover:text-(--brand-teal) transition-colors leading-snug line-clamp-2">
-                      {role.title}
-                    </h4>
-
-                    <div className="flex items-center gap-1 text-[11px] text-[#697477] mt-1">
-                      <MapPin className="w-3 h-3 text-(--brand-teal) shrink-0" />
-                      <span className="truncate">{role.destination}</span>
-                    </div>
-                  </div>
-
-                  {/* Card Bottom Row */}
-                  <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="text-(--brand-teal) font-semibold">View Details</span>
-                    <div className="w-6 h-6 rounded-full bg-(--brand-bg) group-hover:bg-(--brand-teal) group-hover:text-white flex items-center justify-center transition-colors">
-                      <ArrowRight className="w-3 h-3" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <FeaturedJobs jobs={featuredJobs} status={contentStatus} onOpenJobDetails={onOpenJobDetails} />
 
           </div>
           )}

@@ -21,6 +21,11 @@ type SiteData = ContentMap;
 
 const SiteContext = createContext<SiteData>(defaultContent);
 
+/** 'loading' until the published content has arrived, so lists never flash the built-in sample entries. */
+export type ContentStatus = 'loading' | 'ready' | 'error';
+const StatusContext = createContext<ContentStatus>('loading');
+export const useContentStatus = () => useContext(StatusContext);
+
 async function resolveDeep<T>(value: T): Promise<T> {
   if (typeof value === 'string') {
     return (value.startsWith('media:') ? await services.media.resolve(value) : value) as T;
@@ -108,6 +113,7 @@ function applySeo(seo: SiteData['seo'], pathname: string) {
 
 export function SiteContentProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<SiteData>(defaultContent);
+  const [status, setStatus] = useState<ContentStatus>('loading');
   const pathname = usePathname() || '/';
 
   useEffect(() => {
@@ -122,9 +128,11 @@ export function SiteContentProvider({ children }: { children: React.ReactNode })
           const changed = loaded.filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(prev[k]));
           return changed.length ? { ...prev, ...Object.fromEntries(changed) } : prev;
         });
+        setStatus('ready');
       } catch (err) {
         // Local storage unavailable (private mode / blocked): keep built-in content.
         console.warn('[cms] Using built-in content:', err);
+        if (!cancelled) setStatus((s) => (s === 'ready' ? s : 'error'));
       }
     };
 
@@ -154,7 +162,11 @@ export function SiteContentProvider({ children }: { children: React.ReactNode })
   useEffect(() => applyDesign(data.design), [data.design]);
   useEffect(() => applySeo(data.seo, pathname), [data.seo, pathname]);
 
-  return <SiteContext.Provider value={data}>{children}</SiteContext.Provider>;
+  return (
+    <StatusContext.Provider value={status}>
+      <SiteContext.Provider value={data}>{children}</SiteContext.Provider>
+    </StatusContext.Provider>
+  );
 }
 
 export function useSite<K extends ContentKey>(key: K): ContentMap[K] {

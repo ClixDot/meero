@@ -39,13 +39,6 @@ export const defaultContent = {
       heading: 'Active Overseas Opportunities',
       buttonLabel: 'Browse All Vacancies',
       buttonLink: '/careers',
-      cards: [
-        { id: 'card-1', jobId: 'job-001', title: 'Registered Staff Nurse', destination: 'Abu Dhabi / Dubai, UAE', sector: 'Healthcare (DHA/HAAD)', image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80' },
-        { id: 'card-2', jobId: 'job-002', title: 'Senior MEP Project Engineer', destination: 'Riyadh, Saudi Arabia', sector: 'Engineering & EPC', image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80' },
-        { id: 'card-3', jobId: 'job-003', title: 'Civil QA/QC Inspector', destination: 'Doha, Qatar', sector: 'Civil Infrastructure', image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80' },
-        { id: 'card-4', jobId: 'job-004', title: 'Executive Sous Chef', destination: 'Muscat, Oman', sector: '5-Star Hospitality', image: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=600&q=80' },
-        { id: 'card-5', jobId: 'job-007', title: 'European Healthcare Nurse', destination: 'Bavaria, Germany', sector: 'Germany (Fast-Track)', image: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&q=80' },
-      ],
     },
     guarantees: {
       visible: true,

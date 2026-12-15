@@ -12,7 +12,9 @@ import Button from '../components/Button';
 import JobCard from '../components/JobCard';
 import CustomDropdown from '../components/CustomDropdown';
 
-import { useSite, useVisible } from '../lib/cms/SiteContent';
+import { useSite, useVisible, useContentStatus } from '../lib/cms/SiteContent';
+import { postedTime } from '../lib/jobs';
+import JobGridSkeleton from '../components/JobGridSkeleton';
 
 export default function Careers({
   onOpenApplyModal,
@@ -21,7 +23,9 @@ export default function Careers({
 }) {
   const page = useSite('careersPage');
   const companyInfo = useSite('company');
-  const sampleJobs = useVisible('jobs');
+  const visibleJobs = useVisible('jobs');
+  const contentStatus = useContentStatus();
+  const sampleJobs = useMemo(() => (contentStatus === 'loading' ? [] : visibleJobs), [contentStatus, visibleJobs]);
   const servicesList = useVisible('services');
   const whatsappChannelUrl = companyInfo.contact.whatsappChannelUrl;
   const driveUpdatesChatUrl = `https://wa.me/${companyInfo.contact.whatsappNumber}?text=${encodeURIComponent(page.drives.chatMessage)}`;
@@ -63,7 +67,7 @@ export default function Careers({
       return matchesSearch && matchesCountry && matchesIndustry;
     }).sort((a, b) => {
       if (sortBy === 'latest') {
-        return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+        return postedTime(b) - postedTime(a);
       }
       if (sortBy === 'exp-asc') {
         return a.minExperienceYears - b.minExperienceYears;
@@ -191,7 +195,7 @@ export default function Careers({
 
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-[#697477] border-t border-[#E5ECEA]">
               <div>
-                Showing <strong className="text-(--brand-text)">{filteredJobs.length}</strong> available openings
+                Showing <strong className="text-(--brand-text)">{contentStatus === 'loading' ? '…' : filteredJobs.length}</strong> available openings
               </div>
               {(searchTerm || selectedCountry !== 'All Countries' || selectedIndustry !== 'All Industries') && (
                 <button
@@ -208,7 +212,9 @@ export default function Careers({
           </div>
 
           {/* Job Listings Grid */}
-          {filteredJobs.length > 0 ? (
+          {contentStatus === 'loading' ? (
+            <JobGridSkeleton />
+          ) : filteredJobs.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pt-4">
               {filteredJobs.map((job) => (
                 <JobCard

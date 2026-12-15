@@ -37,22 +37,11 @@ export const homeSchema: Field[] = [
     ],
   },
   {
-    type: 'group', key: 'opportunities', label: 'Featured opportunities', visibilityKey: 'visible', description: 'Photo cards that open a job’s details.',
+    type: 'group', key: 'opportunities', label: 'Featured opportunities', visibilityKey: 'visible', description: 'Shows the 5 newest visible jobs from Careers automatically.',
     fields: [
       { type: 'text', key: 'heading', label: 'Section heading', required: true },
       { type: 'text', key: 'buttonLabel', label: 'Button label', half: true },
       { type: 'link', key: 'buttonLink', label: 'Button link', half: true },
-      {
-        type: 'list', key: 'cards', label: 'Cards', itemLabel: 'Card', itemTitle: (c) => c.title,
-        newItem: () => ({ id: newId('card'), jobId: '', title: '', destination: '', sector: '', image: '' }),
-        fields: [
-          { type: 'select', key: 'jobId', label: 'Linked job listing', help: 'Clicking the card opens this job.', options: (ctx) => (ctx.jobs ?? []).map((j: any) => ({ value: j.id, label: j.title })) },
-          { type: 'text', key: 'title', label: 'Card title', required: true, half: true },
-          { type: 'text', key: 'sector', label: 'Sector tag', half: true },
-          { type: 'text', key: 'destination', label: 'Destination' },
-          { type: 'image', key: 'image', label: 'Photo', required: true },
-        ],
-      },
     ],
   },
   {
@@ -215,6 +204,7 @@ export const jobFields: Field[] = [
   { type: 'strings', key: 'responsibilities', label: 'Responsibilities', itemLabel: 'Responsibility' },
   { type: 'strings', key: 'requirements', label: 'Requirements', itemLabel: 'Requirement' },
   { type: 'strings', key: 'benefits', label: 'Benefits', itemLabel: 'Benefit' },
+  { type: 'image', key: 'image', label: 'Card photo (Home page)', help: 'Optional. Shown on the Home page card; the hiring poster is used when empty.' },
   { type: 'image', key: 'poster', label: 'Hiring poster', help: 'Optional. Shows a “View poster” button on the job card.' },
 ];
 
